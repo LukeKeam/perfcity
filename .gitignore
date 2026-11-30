@@ -1,0 +1,34 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+build/
+dist/
+*.egg-info/
+
+# The city never belongs in version control: it is written every second.
+*.db
+*.db-wal
+*.db-shm
+*.lock
+
+# Render dumps and scratch previews
+*.ansi
+live_err.txt
+lock_err.txt
+preview_*.html
+preview_*.txt
+city_*.png
+
+# Dev-time screenshots and page snapshots land in the repo root — never commit them
+/*.png
+/*.html
+/*.txt
+
+# Envs
+.venv/
+venv/
+
+# local environment overrides
+.env

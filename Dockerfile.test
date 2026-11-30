@@ -1,0 +1,23 @@
+# Linux test image for perfcity — mirrors the codeblog-runner pattern:
+# dependencies are baked in at build time, so the test run itself is hermetic
+# (no network, read-only rootfs).
+#
+# Build:
+#   docker build -f Dockerfile.test -t perfcity-test:latest .
+#
+# Run the full suite against a checkout mounted read-only:
+#   docker run --rm --network none --read-only \
+#     -v /path/to/perfcity:/src:ro --tmpfs /tmp:rw,size=512m \
+#     perfcity-test:latest bash -lc 'cp -r /src /tmp/p && cd /tmp/p && python3 -m pytest -q'
+FROM ubuntu:24.04
+
+ENV DEBIAN_FRONTEND=noninteractive
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends python3 python3-venv ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+
+RUN python3 -m venv /opt/venv \
+    && /opt/venv/bin/pip install --no-cache-dir "psutil>=5.9" pytest
+
+ENV PATH=/opt/venv/bin:$PATH
+WORKDIR /work

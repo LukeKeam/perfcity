@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "perfcity"
+version = "0.1.0"
+description = "A persistent isometric city that grows from your PC's real hardware usage — a system monitor whose output is a city. Python + Canvas, no backfill."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+keywords = [
+    "system-monitor",
+    "hardware-monitoring",
+    "performance-telemetry",
+    "city-builder",
+    "isometric",
+    "visualization",
+]
+dependencies = ["psutil>=5.9"]
+
+[project.scripts]
+perfcity = "perfcity.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["perfcity*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
