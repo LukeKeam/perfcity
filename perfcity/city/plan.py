@@ -351,22 +351,29 @@ def generate(seed: int, devices: list[Device], grid_n: int = GRID_N,
     # in it.
     from .styles import get as get_style
     city_style = get_style(style)
-    lake_cx, lake_cy = rng.randint(2, grid_n - 3), rng.randint(2, grid_n - 3)
-    lake_r = max(2, grid_n // 6)
-    lake = {(x, y) for x in range(grid_n) for y in range(grid_n)
-            if (x - lake_cx) ** 2 * 0.75 + (y - lake_cy) ** 2 <= lake_r * lake_r}
+    # Water needs room: a lake centred in [2, grid_n-3] with radius >= 2 only
+    # fits on planes of 8+ tiles. Tiny terminals floor at grid_n = 4 via
+    # fit_grid(), and randint(2, grid_n - 3) is an empty range there — skip
+    # water entirely instead of crashing. RNG order for grid_n >= 8 is
+    # unchanged, so existing seeds rebuild identical cities.
+    lake: set[tuple[int, int]] = set()
     stream: set[tuple[int, int]] = set()
-    sx = 0 if lake_cx > grid_n // 2 else grid_n - 1
-    sy = lake_cy
-    guard = 0
-    while (sx, sy) not in lake and guard < grid_n * 3:
-        guard += 1
-        stream.add((sx, sy))
-        stream.add((sx, min(grid_n - 1, sy + 1)))
-        if sx != lake_cx and (sy == lake_cy or rng.random() < 0.45):
-            sx += 1 if lake_cx > sx else -1
-        else:
-            sy += 1 if lake_cy > sy else -1
+    if grid_n >= 8:
+        lake_cx, lake_cy = rng.randint(2, grid_n - 3), rng.randint(2, grid_n - 3)
+        lake_r = max(2, grid_n // 6)
+        lake = {(x, y) for x in range(grid_n) for y in range(grid_n)
+                if (x - lake_cx) ** 2 * 0.75 + (y - lake_cy) ** 2 <= lake_r * lake_r}
+        sx = 0 if lake_cx > grid_n // 2 else grid_n - 1
+        sy = lake_cy
+        guard = 0
+        while (sx, sy) not in lake and guard < grid_n * 3:
+            guard += 1
+            stream.add((sx, sy))
+            stream.add((sx, min(grid_n - 1, sy + 1)))
+            if sx != lake_cx and (sy == lake_cy or rng.random() < 0.45):
+                sx += 1 if lake_cx > sx else -1
+            else:
+                sy += 1 if lake_cy > sy else -1
     if city_style.water == "coast":
         water_tiles = {(x, y) for x in range(max(2, grid_n // 6)) for y in range(grid_n)}
     elif city_style.water == "river":

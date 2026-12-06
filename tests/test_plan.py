@@ -98,3 +98,21 @@ def test_full_ladder_takes_the_same_span_for_every_city():
         plan = generate(seed, devices())
         for bias in plan.bias.values():
             assert target * 0.80 < growth.days_to_full(0.5, bias) < target * 1.25
+
+
+def test_tiny_grids_do_not_crash():
+    """fit_grid floors at 4 on a narrow terminal; generate must survive it.
+
+    Regression: randint(2, grid_n - 3) raised 'empty range' for grid_n = 4.
+    """
+    for n in (4, 5, 6, 7):
+        plan = generate(9, devices(), n)
+        assert plan.grid_n == n
+
+
+def test_tiny_grids_have_no_lake_but_normal_grids_do():
+    for n in (4, 5, 6, 7):
+        assert generate(9, devices(), n).water == set()
+    # A real plane still gets water: at least one of five seeds must show it
+    # (the lake ellipse is never empty, but roads can carve into it).
+    assert any(generate(s, devices(), 24).water for s in range(5))
