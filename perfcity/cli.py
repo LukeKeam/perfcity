@@ -11,11 +11,23 @@ from .config import load, write_default_config
 from .store import Store
 
 
+def _defaults_to_serve(given: list[str]) -> bool:
+    """Bare invocation (no arguments at all) serves the browser view.
+
+    Any explicit argument keeps the historical behaviour, so flags and saved
+    scripts never change meaning; ``--terminal`` asks for the glyph view
+    outright.
+    """
+    return not given
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(
         prog="perfcity",
         description="A persistent isometric terminal city built from real hardware activity.")
     p.add_argument("--version", action="version", version=f"perfcity {__version__}")
+    p.add_argument("--terminal", action="store_true",
+                   help="run the terminal city view instead of serving the browser")
     p.add_argument("--new-city", action="store_true",
                    help="abandon the current city and generate a new one from a fresh seed")
     p.add_argument("--seed", type=int, default=None, help="rebuild a specific city seed")
@@ -45,13 +57,19 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def main(argv: list[str] | None = None) -> int:
-    args = build_parser().parse_args(argv)
+    given = list(sys.argv[1:] if argv is None else argv)
+    args = build_parser().parse_args(given)
     cfg = load()
     from .city import growth as _growth
 
     _growth.configure(cfg.target_days)      # the ladder follows the configured target
     if args.fps is not None:
         cfg.fps = args.fps
+
+    # Bare invocation serves the browser view — that is the one that looks
+    # like a game. `--terminal` (or any other flag) keeps the old behaviour.
+    if _defaults_to_serve(given) and not args.terminal:
+        args.serve = -1
 
     if args.write_config:
         path = write_default_config(force=True)

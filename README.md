@@ -36,10 +36,21 @@ single tower is about 5x7 character cells — so there is a pixel view too:
 ## Run it
 
 ```bash
-python -m perfcity.cli
+perfcity
 ```
 
-or, after `pip install -e .`, simply `perfcity`.
+or `python -m perfcity` (also `python -m perfcity.cli`). With no arguments it
+serves the **browser view** on `http://127.0.0.1:9999` — open that in a browser.
+After `pip install -e .`, the `perfcity` command is on your PATH.
+
+| Command | What you get |
+| --- | --- |
+| `perfcity` | browser view (default) — the city on a `<canvas>` |
+| `perfcity --terminal` | the glyph city view in this terminal |
+| `perfcity --serve [PORT]` | browser view on an explicit port |
+| `perfcity --stats` | print city statistics and exit |
+
+The key table below applies to the **terminal** views (`--terminal`).
 
 | Key | Action |
 | --- | --- |
