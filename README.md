@@ -62,8 +62,9 @@ The key table below applies to the **terminal** views (`--terminal`).
 | `q` | quit (progress is saved) |
 
 The city lives in `%LOCALAPPDATA%\perfcity\city.db` — deliberately **not**
-inside this OneDrive folder. A SQLite database written every second inside a sync
-root is a corruption and lock hazard; `db_path` in the config can override it.
+inside the project folder, which sits in a sync root. A SQLite database written
+every second inside a sync root is a corruption and lock hazard; `db_path` in
+the config can override it.
 
 ## Useful flags
 
